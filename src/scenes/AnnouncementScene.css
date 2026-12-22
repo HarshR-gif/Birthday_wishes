@@ -1,0 +1,228 @@
+/* ==========================================================================
+   Phase 4 — Birthday Announcement, Arched Question, Cute Cat & YES/NO
+   ========================================================================== */
+
+.announcement-scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100dvh;
+  background: linear-gradient(
+    160deg,
+    #fff5f8 0%,
+    var(--color-blush) 48%,
+    var(--color-soft-rose) 100%
+  );
+  padding: var(--space-5) var(--space-container-x);
+  padding-top: max(var(--space-6), env(safe-area-inset-top));
+  padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+.announcement-scene::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 249, 245, 0.65) 0%,
+    rgba(252, 238, 242, 0) 68%
+  );
+}
+
+/* Subtle floating translucent hearts */
+.announcement-hearts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: var(--z-base);
+}
+
+.announcement-bg-heart {
+  position: absolute;
+  color: var(--color-accent-pink);
+  filter: drop-shadow(0 2px 6px rgba(217, 138, 166, 0.18));
+}
+
+.announcement-card {
+  position: relative;
+  z-index: var(--z-elevated);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  max-width: 44rem;
+  gap: var(--space-4);
+}
+
+.announcement-message-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(5.5rem, 14vh, 8rem);
+  width: 100%;
+}
+
+.announcement-message {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 1.3rem + 2.1vw, 2.75rem);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-deep-mauve);
+  text-wrap: balance;
+}
+
+/* Semi-circle arched question */
+.announcement-arc-wrap {
+  width: min(94vw, 34rem);
+  margin-bottom: -1.75rem;
+  pointer-events: none;
+}
+
+.announcement-arc-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.announcement-arc-text {
+  font-family: var(--font-body);
+  font-size: 1.55rem;
+  font-weight: var(--weight-bold);
+  fill: #9e2f38;
+  letter-spacing: 0.015em;
+}
+
+/* Cute Cat Illustration */
+.cute-cat-wrap {
+  position: relative;
+  width: clamp(9.5rem, 32vw, 12.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cute-cat-glow {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(217, 138, 166, 0.34) 0%,
+    rgba(245, 213, 223, 0.14) 55%,
+    transparent 74%
+  );
+  z-index: 0;
+}
+
+.cute-cat-svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 8px 18px rgba(109, 75, 86, 0.12));
+}
+
+.cute-cat-heart {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(201, 79, 66, 0.25));
+}
+
+/* Matching YES / NO Pill Buttons (inspired by reference image) */
+.announcement-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.announcement-btn {
+  min-width: 8.75rem;
+  min-height: 3.1rem;
+  padding: 0.78rem 2rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 0.92rem + 0.35vw, 1.15rem);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+  background: linear-gradient(135deg, #d15347 0%, #bd4036 100%);
+  color: var(--color-white);
+  box-shadow: 0 8px 20px -4px rgba(189, 64, 54, 0.38);
+}
+
+.announcement-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #dc5c50 0%, #c9463b 100%);
+  box-shadow: 0 12px 26px -4px rgba(189, 64, 54, 0.48);
+}
+
+.announcement-btn:disabled {
+  opacity: 0.85;
+  cursor: default;
+}
+
+.announcement-retry-slot {
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.announcement-retry-text {
+  font-family: var(--font-handwritten);
+  font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.6rem);
+  font-weight: var(--weight-medium);
+  color: var(--color-deep-mauve);
+  background-color: rgba(255, 249, 245, 0.78);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-5);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Phase placeholder */
+.phase5-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 100dvh;
+  padding: var(--space-6) var(--space-container-x);
+  background: linear-gradient(
+    160deg,
+    var(--color-blush) 0%,
+    var(--color-cream) 100%
+  );
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .announcement-card {
+    gap: var(--space-2);
+  }
+
+  .announcement-arc-wrap {
+    width: min(70vw, 24rem);
+    margin-bottom: -1.25rem;
+  }
+
+  .cute-cat-wrap {
+    width: 7.5rem;
+  }
+}

@@ -1,0 +1,59 @@
+/* ==========================================================================
+   Phase 8 — Layered Birthday Cake, Lit Candles & Smoke
+   Positioned on the foreground wooden table in 4-sit-on-the-sofa.png
+   ========================================================================== */
+
+.cake-layer {
+  position: absolute;
+  left: 46.5%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  width: clamp(9.5rem, 24%, 15.5rem);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.cake-warm-glow {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  transform: translate(-50%, -50%);
+  width: 145%;
+  height: 110%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 232, 175, 0.48) 0%,
+    rgba(252, 238, 242, 0.2) 48%,
+    rgba(255, 249, 245, 0) 75%
+  );
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease-soft);
+}
+
+.cake-warm-glow--off {
+  opacity: 0;
+}
+
+.cake-svg {
+  position: relative;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 10px 20px rgba(109, 75, 86, 0.24));
+}
+
+.cake-celebrate-burst {
+  position: absolute;
+  inset: -45% -40% 0 -40%;
+  pointer-events: none;
+}
+
+.cake-celebrate-spark {
+  position: absolute;
+  color: #fff4d2;
+  filter: drop-shadow(0 0 6px rgba(217, 138, 166, 0.7));
+}

@@ -1,0 +1,187 @@
+/* ==========================================================================
+   Phase 3 — Intro Scene: Heart & Orbiting Bow/Arrow
+   ========================================================================== */
+
+.intro-scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  background-color: var(--color-cream);
+  background-image: radial-gradient(
+    circle at 50% 45%,
+    rgba(252, 238, 242, 0.85) 0%,
+    rgba(255, 249, 245, 0.96) 58%,
+    var(--color-cream) 100%
+  );
+  padding: var(--space-6);
+  padding-top: max(var(--space-6), env(safe-area-inset-top));
+  padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .intro-scene--active,
+  .intro-scene--active * {
+    cursor: none;
+  }
+}
+
+/* Sparse ambient floating particles */
+.intro-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: var(--z-base);
+}
+
+.intro-particle {
+  position: absolute;
+  border-radius: var(--radius-pill);
+  background: radial-gradient(
+    circle,
+    rgba(217, 138, 166, 0.35) 0%,
+    rgba(245, 213, 223, 0.12) 70%,
+    transparent 100%
+  );
+}
+
+/* Centre stage */
+.intro-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  z-index: var(--z-elevated);
+  pointer-events: none;
+}
+
+.intro-heart-anchor {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro-heart-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 16px 32px rgba(217, 138, 166, 0.35))
+    drop-shadow(0 6px 14px rgba(109, 75, 86, 0.12));
+}
+
+.intro-heart-img {
+  width: clamp(7.5rem, 24vw, 11.5rem);
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .intro-heart-img {
+    width: clamp(5.5rem, 20vh, 8rem);
+  }
+
+  .intro-stage {
+    gap: var(--space-2);
+  }
+}
+
+.intro-prompt {
+  font-family: var(--font-handwritten);
+  font-size: clamp(1.25rem, 1.1rem + 0.65vw, 1.65rem);
+  font-weight: var(--weight-medium);
+  color: var(--color-deep-mauve);
+  letter-spacing: 0.01em;
+  text-align: center;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Orbiting Bow & Arrow Layers (same dimensions so bow & arrow align 1:1) */
+.intro-weapon-box {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: clamp(5.75rem, 14vw, 7.75rem);
+  aspect-ratio: 425 / 516;
+  margin-left: calc(clamp(5.75rem, 14vw, 7.75rem) / -2);
+  margin-top: calc((clamp(5.75rem, 14vw, 7.75rem) * 516 / 425) / -2);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.intro-bow-layer {
+  z-index: var(--z-sticky);
+  filter: drop-shadow(0 8px 16px rgba(109, 75, 86, 0.16));
+}
+
+.intro-arrow-layer {
+  z-index: calc(var(--z-sticky) + 1);
+  filter: drop-shadow(0 6px 12px rgba(109, 75, 86, 0.16));
+}
+
+.intro-weapon-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.intro-string-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Expanding light baby pink circle */
+.intro-morph-circle {
+  position: fixed;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  margin-top: -16px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 45% 45%,
+    #fff5f8 0%,
+    #fceef2 50%,
+    #f5d5df 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  z-index: var(--z-overlay);
+}
+
+/* Final full-screen light baby pink gradient */
+.intro-pink-overlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    160deg,
+    #fff5f8 0%,
+    var(--color-blush) 48%,
+    var(--color-soft-rose) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: var(--z-modal);
+}

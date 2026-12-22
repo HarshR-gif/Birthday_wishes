@@ -1,0 +1,41 @@
+/* ==========================================================================
+   Phase 9 — Modular Cake Slices, Floating Hearts & Celebratory Sparkles
+   ========================================================================== */
+
+.celebrate-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.celebrate-slices-stage {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  transform: translateX(-50%);
+  width: clamp(12rem, 32%, 20rem);
+  height: 28%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.celebrate-slice-svg {
+  width: clamp(3.5rem, 28%, 5.5rem);
+  height: auto;
+  filter: drop-shadow(0 8px 14px rgba(109, 75, 86, 0.22));
+}
+
+.celebrate-heart {
+  position: absolute;
+  color: var(--color-accent-pink);
+  filter: drop-shadow(0 4px 10px rgba(217, 138, 166, 0.45));
+}
+
+.celebrate-sparkle {
+  position: absolute;
+  color: #fff5d6;
+  filter: drop-shadow(0 0 8px rgba(255, 224, 160, 0.9));
+}

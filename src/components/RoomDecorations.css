@@ -1,0 +1,108 @@
+/* ==========================================================================
+   Phase 7 — Layered Birthday Room Decorations
+   Aligned with room-interior.jpg ceiling, back wall, sofa corners & plant
+   ========================================================================== */
+
+.decor-root {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Layer A: Fairy Lights draped along upper wall */
+.decor-layer--fairy-lights {
+  position: absolute;
+  top: 0;
+  left: 14%;
+  width: 72%;
+  height: 16%;
+  z-index: 2;
+}
+
+.decor-fairy-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.decor-bulb {
+  filter: drop-shadow(0 0 6px rgba(255, 232, 180, 0.95));
+}
+
+/* Layer B: Happy Birthday Banner & Ribbons on back wall above sofa */
+.decor-layer--banner {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.decor-banner-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 4px 10px rgba(109, 75, 86, 0.14));
+}
+
+.decor-banner-title {
+  font-family: var(--font-handwritten);
+  font-size: clamp(1rem, 2.5vw, 1.85rem);
+  font-weight: var(--weight-semibold);
+  fill: var(--color-deep-mauve);
+}
+
+/* Layer C: Balloons flanking left sofa corner & right plant corner */
+.decor-layer--balloons {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.decor-balloon-cluster {
+  position: absolute;
+  width: 16%;
+  height: 46%;
+}
+
+.decor-balloon-cluster--left {
+  left: 4%;
+  top: 22%;
+}
+
+.decor-balloon-cluster--right {
+  right: 5%;
+  top: 20%;
+}
+
+.decor-balloon-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 8px 14px rgba(109, 75, 86, 0.14));
+}
+
+/* Layer D: Sparkles & Gentle Falling Confetti */
+.decor-layer--sparkles {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+
+.decor-sparkle {
+  position: absolute;
+  color: #fff6db;
+  filter: drop-shadow(0 0 6px rgba(255, 226, 175, 0.9));
+}
+
+.decor-confetti-piece {
+  position: absolute;
+  top: -6%;
+  border-radius: 3px;
+  opacity: 0.85;
+}

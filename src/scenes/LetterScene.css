@@ -1,0 +1,210 @@
+/* ==========================================================================
+   Phase 10 — The Heartfelt Letter Scene
+   ========================================================================== */
+
+.letter-scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100dvh;
+  padding: clamp(1.25rem, 3.5vw, 2.5rem) var(--space-container-x);
+  padding-top: max(clamp(1.25rem, 3.5vw, 2.5rem), env(safe-area-inset-top));
+  padding-bottom: max(clamp(1.25rem, 3.5vw, 2.5rem), env(safe-area-inset-bottom));
+  background: linear-gradient(
+    160deg,
+    var(--color-cream) 0%,
+    var(--color-blush) 52%,
+    var(--color-soft-rose) 100%
+  );
+  overflow-x: hidden;
+}
+
+.letter-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 44rem;
+}
+
+/* Couple holding the envelope intro illustration */
+.letter-couple-wrap {
+  width: clamp(11rem, 42vw, 17rem);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.letter-couple-img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 24px rgba(109, 75, 86, 0.16));
+}
+
+/* Animated Envelope */
+.envelope-wrapper {
+  position: relative;
+  width: min(88vw, 22rem);
+  aspect-ratio: 16 / 10.5;
+  perspective: 900px;
+  cursor: pointer;
+}
+
+.envelope-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #fffaf6 0%, #fceef2 100%);
+  border: 1.5px solid var(--color-border-rose);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+/* Envelope inner bottom & side folds */
+.envelope-fold-left,
+.envelope-fold-right,
+.envelope-fold-bottom {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.envelope-fold-left {
+  background: linear-gradient(135deg, rgba(245, 213, 223, 0.5) 0%, transparent 55%);
+  clip-path: polygon(0 0, 50% 54%, 0 100%);
+  z-index: 2;
+}
+
+.envelope-fold-right {
+  background: linear-gradient(225deg, rgba(245, 213, 223, 0.5) 0%, transparent 55%);
+  clip-path: polygon(100% 0, 50% 54%, 100% 100%);
+  z-index: 2;
+}
+
+.envelope-fold-bottom {
+  background: linear-gradient(0deg, #f8e2e9 0%, #fceef2 85%);
+  clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+  border-top: 1px solid rgba(217, 138, 166, 0.25);
+  z-index: 3;
+}
+
+/* Envelope Top Flap */
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 58%;
+  transform-origin: top center;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.envelope-flap-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(109, 75, 86, 0.1));
+}
+
+/* Small Heart Wax Seal */
+.envelope-seal {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ea9fb8 0%, #d98aa6 65%, #c57491 100%);
+  box-shadow: 0 6px 14px rgba(109, 75, 86, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-white);
+  pointer-events: none;
+}
+
+/* Unfolding Handwritten Paper Letter */
+.letter-paper {
+  position: relative;
+  width: min(94vw, 38rem);
+  background: linear-gradient(180deg, #fffdf9 0%, #fff7f3 100%);
+  border: 1.5px solid var(--color-border-rose);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg), 0 2px 10px rgba(217, 138, 166, 0.14);
+  padding: clamp(1.5rem, 4vw, 2.75rem) clamp(1.35rem, 4vw, 2.75rem);
+  transform-origin: bottom center;
+  overflow: hidden;
+}
+
+/* Subtle ruled paper lines */
+.letter-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 2.15rem,
+    rgba(217, 138, 166, 0.11) 2.15rem,
+    rgba(217, 138, 166, 0.11) 2.22rem
+  );
+  pointer-events: none;
+}
+
+.letter-paper-decor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+  color: var(--color-accent-pink);
+  opacity: 0.8;
+}
+
+.letter-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-family: var(--font-handwritten);
+  font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+  font-weight: var(--weight-medium);
+  line-height: 1.55;
+  color: var(--color-deep-mauve);
+}
+
+.letter-salutation {
+  font-size: clamp(1.55rem, 1.3rem + 0.85vw, 2rem);
+  font-weight: var(--weight-semibold);
+  color: var(--color-deep-mauve);
+}
+
+.letter-signature-block {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 0.15rem;
+}
+
+.letter-signature {
+  color: var(--color-accent-pink);
+  font-weight: var(--weight-semibold);
+}
+
+.letter-actions {
+  display: flex;
+  justify-content: center;
+  min-height: 3.25rem;
+}
