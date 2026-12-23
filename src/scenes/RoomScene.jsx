@@ -10,6 +10,7 @@ import {
 import { MOTION_EASE } from '@/animations/motionTokens';
 import { WALK_BOB_ANIMATE, WALK_BOB_TRANSITION } from '@/animations/homeSceneMotion';
 import { LETTER_CONTENT } from '@/data/letterContent';
+import { ROOM_TABLE_IMAGES, preloadImages } from '@/utils/preloadImages';
 import './RoomScene.css';
 
 /**
@@ -63,6 +64,7 @@ export function RoomScene({
   }, []);
 
   useEffect(() => {
+    preloadImages(ROOM_TABLE_IMAGES);
     return () => {
       clearScheduledTimers();
     };
@@ -209,6 +211,22 @@ export function RoomScene({
     isFinalSofaHug;
 
   const showSitPoseInFinalHug = isFinalSofaHug && finalHugStep === 'sitting';
+  const showRoomBackdrop = !showSofaBackdrop;
+  const showGirlFeedsBoyBackdrop =
+    showSofaBackdrop && tableStage === 'feedingGirlToBoy';
+  const showSitSofaBackdrop =
+    showSofaBackdrop &&
+    !showGirlFeedsBoyBackdrop &&
+    (showSitPoseInFinalHug || (isAtTable && !wishMade) || isPinkTransition);
+  const showSofaEmptyBackdrop =
+    showSofaBackdrop && !showGirlFeedsBoyBackdrop && !showSitSofaBackdrop;
+
+  const showCandleBlowPose = isAtTable && wishMade;
+  const showCutCakePose = isCuttingCake;
+  const showFeedBoyToGirlPose = tableStage === 'feedingBoyToGirl';
+  const showExcitedHugPose =
+    isCelebrationHug || (isFinalSofaHug && finalHugStep === 'hugging');
+  const showReadLetterPose = isReadLetterIntro;
 
   return (
     <motion.section
@@ -223,50 +241,36 @@ export function RoomScene({
         role="region"
         aria-label="Cosy living room interior"
       >
-        {/* Layer 1: Room Backdrop */}
+        {/* Layer 1: Pre-mounted Room Backdrops (instant 0ms opacity switch) */}
         <div className="room-layer--backdrop">
-          {!showSofaBackdrop ? (
-            <img
-              src="/assets/backgrounds/room-interior.jpg"
-              alt="Cosy pastel living room"
-              className="room-backdrop-img"
-              decoding="async"
-              draggable={false}
-            />
-          ) : tableStage === 'feedingGirlToBoy' ? (
-            <motion.img
-              key="bg-girl-feeds-boy"
-              src="/assets/characters/6a-girl-feeds-boy.jpg"
-              alt="Girl feeding boy a piece of birthday cake"
-              className="room-backdrop-img"
-              decoding="async"
-              draggable={false}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.45, ease: MOTION_EASE.soft }}
-            />
-          ) : showSitPoseInFinalHug || (isAtTable && !wishMade) || isPinkTransition ? (
-            <motion.img
-              key="bg-sit-sofa"
-              src="/assets/characters/4-sit-on-the-sofa.png"
-              alt="Couple sitting happily together on the sofa behind the table"
-              className="room-backdrop-img"
-              decoding="async"
-              draggable={false}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.55, ease: MOTION_EASE.soft }}
-            />
-          ) : (
-            <img
-              key="bg-sofa-empty"
-              src="/assets/backgrounds/sofa-table-bg.jpg"
-              alt="Cosy pastel sofa and wooden table"
-              className="room-backdrop-img"
-              decoding="async"
-              draggable={false}
-            />
-          )}
+          <img
+            src="/assets/backgrounds/room-interior.jpg"
+            alt="Cosy pastel living room"
+            className={`room-backdrop-img room-backdrop-img--stacked ${showRoomBackdrop ? 'room-backdrop-img--active' : ''}`}
+            decoding="sync"
+            draggable={false}
+          />
+          <img
+            src="/assets/backgrounds/sofa-table-bg.jpg"
+            alt="Cosy pastel sofa and wooden table"
+            className={`room-backdrop-img room-backdrop-img--stacked ${showSofaEmptyBackdrop ? 'room-backdrop-img--active' : ''}`}
+            decoding="sync"
+            draggable={false}
+          />
+          <img
+            src="/assets/characters/4-sit-on-the-sofa.png"
+            alt="Couple sitting happily together on the sofa behind the table"
+            className={`room-backdrop-img room-backdrop-img--stacked ${showSitSofaBackdrop ? 'room-backdrop-img--active' : ''}`}
+            decoding="sync"
+            draggable={false}
+          />
+          <img
+            src="/assets/characters/6a-girl-feeds-boy.jpg"
+            alt="Girl feeding boy a piece of birthday cake"
+            className={`room-backdrop-img room-backdrop-img--stacked ${showGirlFeedsBoyBackdrop ? 'room-backdrop-img--active' : ''}`}
+            decoding="sync"
+            draggable={false}
+          />
         </div>
 
         {/* Layer 2: Birthday Decorations (room intro view) */}
@@ -326,7 +330,7 @@ export function RoomScene({
               src="/assets/characters/3a-walk-back.png"
               alt="Couple walking toward the sofa and table"
               className="room-foreground-img"
-              decoding="async"
+              decoding="sync"
               draggable={false}
               animate={shouldReduceMotion ? undefined : WALK_BOB_ANIMATE}
               transition={shouldReduceMotion ? undefined : WALK_BOB_TRANSITION}
@@ -348,100 +352,69 @@ export function RoomScene({
           )}
         </AnimatePresence>
 
-        {/* Seated Candle Blow Pose (4a-candle-blow.png aligned on the sofa) */}
-        {isAtTable && wishMade && (
-          <div className="room-layer--table-couple room-layer--table-couple--seated">
-            <motion.img
-              key="pose-candle-blow"
-              src="/assets/characters/4a-candle-blow.png"
-              alt="Couple blowing out the birthday candles"
-              className="room-foreground-img"
-              decoding="async"
-              draggable={false}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.35, ease: MOTION_EASE.soft }}
-            />
-          </div>
-        )}
+        {/* Seated Candle Blow Pose (pre-mounted for 0ms reveal) */}
+        <div
+          className="room-layer--table-couple room-layer--table-couple--seated"
+          aria-hidden={!showCandleBlowPose}
+        >
+          <img
+            src="/assets/characters/4a-candle-blow.png"
+            alt="Couple blowing out the birthday candles"
+            className={`room-foreground-img room-pose-img ${showCandleBlowPose ? 'room-pose-img--active' : ''}`}
+            decoding="sync"
+            draggable={false}
+          />
+        </div>
 
         {/* Phase 8 Cake on Table */}
         {isAtTable && (
           <BirthdayCake lit={candlesLit} showCelebration={wishMade} />
         )}
 
-        {/* Sofa & Table Aligned Poses (Phase 9 & 10) */}
-        {(isCuttingCake ||
-          tableStage === 'feedingBoyToGirl' ||
-          isCelebrationHug ||
-          isReadLetterIntro ||
-          (isFinalSofaHug && finalHugStep === 'hugging')) && (
-          <div className="room-layer--table-couple">
-            {isCuttingCake && (
-              <motion.img
-                key="pose-cut-cake"
-                src="/assets/characters/5-cut-the-cake.png"
-                alt="Couple cutting the birthday cake together"
-                className="room-foreground-img"
-                decoding="async"
-                draggable={false}
-                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 8 }}
-                animate={
-                  shouldReduceMotion
-                    ? { opacity: 1 }
-                    : { opacity: 1, y: [0, 3, 0], rotate: [0, -1, 1, 0] }
-                }
-                transition={{ duration: 1.0, ease: MOTION_EASE.soft }}
-              />
-            )}
+        {/* Sofa & Table Aligned Poses (pre-mounted for 0ms instant swaps) */}
+        <div
+          className="room-layer--table-couple"
+          aria-hidden={
+            !(
+              showCutCakePose ||
+              showFeedBoyToGirlPose ||
+              showExcitedHugPose ||
+              showReadLetterPose
+            )
+          }
+        >
+          <img
+            src="/assets/characters/5-cut-the-cake.png"
+            alt="Couple cutting the birthday cake together"
+            className={`room-foreground-img room-pose-img ${shouldReduceMotion ? '' : 'room-pose-img--cut-cake'} ${showCutCakePose ? 'room-pose-img--active' : ''}`}
+            decoding="sync"
+            draggable={false}
+          />
 
-            {tableStage === 'feedingBoyToGirl' && (
-              <motion.img
-                key="pose-feed-1"
-                src="/assets/characters/6-feed-each-other.png"
-                alt="Boy feeding girl a piece of birthday cake"
-                className="room-foreground-img"
-                decoding="async"
-                draggable={false}
-                initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.45, ease: MOTION_EASE.soft }}
-              />
-            )}
+          <img
+            src="/assets/characters/6-feed-each-other.png"
+            alt="Boy feeding girl a piece of birthday cake"
+            className={`room-foreground-img room-pose-img ${showFeedBoyToGirlPose ? 'room-pose-img--active' : ''}`}
+            decoding="sync"
+            draggable={false}
+          />
 
-            {(isCelebrationHug || (isFinalSofaHug && finalHugStep === 'hugging')) && (
-              <motion.img
-                key="pose-hug-excited"
-                src="/assets/characters/7-hug-again-excitement.png"
-                alt="Couple sharing an excited, loving birthday hug"
-                className="room-foreground-img"
-                decoding="async"
-                draggable={false}
-                initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.94 }}
-                animate={
-                  shouldReduceMotion
-                    ? { opacity: 1 }
-                    : { opacity: 1, scale: [0.95, 1.04, 1] }
-                }
-                transition={{ duration: 0.65, ease: MOTION_EASE.out }}
-              />
-            )}
+          <img
+            src="/assets/characters/7-hug-again-excitement.png"
+            alt="Couple sharing an excited, loving birthday hug"
+            className={`room-foreground-img room-pose-img ${shouldReduceMotion ? '' : 'room-pose-img--hug-excited'} ${showExcitedHugPose ? 'room-pose-img--active' : ''}`}
+            decoding="sync"
+            draggable={false}
+          />
 
-            {isReadLetterIntro && (
-              <motion.img
-                key="pose-read-letter"
-                src="/assets/characters/8-read-the-letter.png"
-                alt="Couple smiling warmly while holding a letter"
-                className="room-foreground-img"
-                decoding="async"
-                draggable={false}
-                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: MOTION_EASE.soft }}
-              />
-            )}
-          </div>
-        )}
+          <img
+            src="/assets/characters/8-read-the-letter.png"
+            alt="Couple smiling warmly while holding a letter"
+            className={`room-foreground-img room-pose-img ${showReadLetterPose ? 'room-pose-img--active' : ''}`}
+            decoding="sync"
+            draggable={false}
+          />
+        </div>
 
         {/* Phase 9 & Final Hug Celebration Layers */}
         {isCuttingCake && <CelebrationEffects mode="slices" />}

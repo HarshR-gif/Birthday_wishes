@@ -4,7 +4,7 @@
  * before transitions trigger on slow connections (e.g. mobile / Vercel CDN).
  */
 
-const preloadedUrls = new Set();
+const imageCache = new Map();
 
 export const INTRO_IMAGES = [
   '/assets/decorations/heart.png',
@@ -41,12 +41,14 @@ export function preloadImages(urls = []) {
   if (typeof window === 'undefined') return;
 
   urls.forEach((url) => {
-    if (!url || preloadedUrls.has(url)) return;
-    preloadedUrls.add(url);
+    if (!url || imageCache.has(url)) return;
 
     const img = new Image();
-    img.decoding = 'async';
+    img.decoding = 'sync';
+    img.fetchPriority = 'high';
     img.src = url;
+    imageCache.set(url, img);
+
     if (typeof img.decode === 'function') {
       img.decode().catch(() => {
         // Ignore decode errors for cancelled/aborted requests

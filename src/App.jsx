@@ -34,8 +34,8 @@ export default function App() {
       return schedulePreload([...HOME_IMAGES, ...ROOM_EARLY_IMAGES]);
     }
     if (scene === 'room') {
-      preloadImages(ROOM_EARLY_IMAGES);
-      return schedulePreload(ROOM_TABLE_IMAGES);
+      preloadImages([...ROOM_EARLY_IMAGES, ...ROOM_TABLE_IMAGES]);
+      return undefined;
     }
     return undefined;
   }, [scene]);
