@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { Volume2, VolumeX } from 'lucide-react';
 import {
@@ -8,12 +8,37 @@ import {
   RoomScene,
 } from '@/scenes';
 import { useBackgroundMusic } from '@/hooks/useBackgroundMusic';
+import {
+  HOME_IMAGES,
+  INTRO_IMAGES,
+  ROOM_EARLY_IMAGES,
+  ROOM_TABLE_IMAGES,
+  preloadImages,
+  schedulePreload,
+} from '@/utils/preloadImages';
 
 export default function App() {
   const [scene, setScene] = useState('intro'); // 'intro' | 'announcement' | 'home' | 'room'
   const [worldLoopKey, setWorldLoopKey] = useState(0);
   const { hasStarted, isPlaying, startMusic, toggleMusic, playWishChime } =
     useBackgroundMusic();
+
+  // Progressively preload upcoming scene assets so transitions never stall
+  useEffect(() => {
+    preloadImages(INTRO_IMAGES);
+    return schedulePreload(HOME_IMAGES);
+  }, []);
+
+  useEffect(() => {
+    if (scene === 'announcement' || scene === 'home') {
+      return schedulePreload([...HOME_IMAGES, ...ROOM_EARLY_IMAGES]);
+    }
+    if (scene === 'room') {
+      preloadImages(ROOM_EARLY_IMAGES);
+      return schedulePreload(ROOM_TABLE_IMAGES);
+    }
+    return undefined;
+  }, [scene]);
 
   const handleReplayWorld = () => {
     setWorldLoopKey((k) => k + 1);

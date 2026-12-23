@@ -25,17 +25,17 @@
 .celebrate-slice-svg {
   width: clamp(3.5rem, 28%, 5.5rem);
   height: auto;
-  filter: drop-shadow(0 8px 14px rgba(109, 75, 86, 0.22));
+  will-change: transform, opacity;
 }
 
 .celebrate-heart {
   position: absolute;
   color: var(--color-accent-pink);
-  filter: drop-shadow(0 4px 10px rgba(217, 138, 166, 0.45));
+  will-change: transform, opacity;
 }
 
 .celebrate-sparkle {
   position: absolute;
   color: #fff5d6;
-  filter: drop-shadow(0 0 8px rgba(255, 224, 160, 0.9));
+  will-change: transform, opacity;
 }

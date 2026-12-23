@@ -46,18 +46,32 @@ export function RoomScene({
   // Final repetitive hug transition between 4-sit-on-the-sofa & 7-hug-again-excitement
   const [finalHugStep, setFinalHugStep] = useState('hugging'); // 'sitting' | 'hugging'
 
-  const timerRef = useRef(null);
+  const timersRef = useRef([]);
+
+  const clearScheduledTimers = useCallback(() => {
+    timersRef.current.forEach((id) => clearTimeout(id));
+    timersRef.current = [];
+  }, []);
+
+  const scheduleTimeout = useCallback((fn, delayMs) => {
+    const id = setTimeout(() => {
+      timersRef.current = timersRef.current.filter((t) => t !== id);
+      fn();
+    }, delayMs);
+    timersRef.current.push(id);
+    return id;
+  }, []);
 
   useEffect(() => {
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      clearScheduledTimers();
     };
-  }, []);
+  }, [clearScheduledTimers]);
 
   const playHugTransition = (delayMs) => {
-    if (timerRef.current) clearTimeout(timerRef.current);
+    clearScheduledTimers();
     setPoseStep('entering');
-    timerRef.current = setTimeout(() => {
+    scheduleTimeout(() => {
       setPoseStep('hug');
       setHasHuggedOnce(true);
     }, delayMs);
@@ -85,11 +99,11 @@ export function RoomScene({
   const handleGoToTable = () => {
     if (tableStage !== 'room') return;
     setTableStage('walkingToTable');
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(
+    clearScheduledTimers();
+    scheduleTimeout(
       () => {
         setTableStage('pinkTransition');
-        timerRef.current = setTimeout(
+        scheduleTimeout(
           () => {
             setTableStage('atTable');
           },
@@ -111,8 +125,8 @@ export function RoomScene({
     if (tableStage !== 'atTable') return;
     setTableStage('cuttingCake');
     setCutReady(false);
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(
+    clearScheduledTimers();
+    scheduleTimeout(
       () => {
         setCutReady(true);
       },
@@ -124,11 +138,11 @@ export function RoomScene({
     if (tableStage !== 'cuttingCake') return;
     setTableStage('feedingBoyToGirl');
     setFeedDone(false);
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(
+    clearScheduledTimers();
+    scheduleTimeout(
       () => {
         setTableStage('feedingGirlToBoy');
-        timerRef.current = setTimeout(
+        scheduleTimeout(
           () => {
             setFeedDone(true);
           },
@@ -163,9 +177,9 @@ export function RoomScene({
 
   const handleFinalHugAgain = () => {
     if (finalHugStep !== 'hugging') return;
-    if (timerRef.current) clearTimeout(timerRef.current);
+    clearScheduledTimers();
     setFinalHugStep('sitting');
-    timerRef.current = setTimeout(
+    scheduleTimeout(
       () => {
         setFinalHugStep('hugging');
       },
@@ -216,6 +230,7 @@ export function RoomScene({
               src="/assets/backgrounds/room-interior.jpg"
               alt="Cosy pastel living room"
               className="room-backdrop-img"
+              decoding="async"
               draggable={false}
             />
           ) : tableStage === 'feedingGirlToBoy' ? (
@@ -224,6 +239,7 @@ export function RoomScene({
               src="/assets/characters/6a-girl-feeds-boy.jpg"
               alt="Girl feeding boy a piece of birthday cake"
               className="room-backdrop-img"
+              decoding="async"
               draggable={false}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -235,6 +251,7 @@ export function RoomScene({
               src="/assets/characters/4-sit-on-the-sofa.png"
               alt="Couple sitting happily together on the sofa behind the table"
               className="room-backdrop-img"
+              decoding="async"
               draggable={false}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -246,6 +263,7 @@ export function RoomScene({
               src="/assets/backgrounds/sofa-table-bg.jpg"
               alt="Cosy pastel sofa and wooden table"
               className="room-backdrop-img"
+              decoding="async"
               draggable={false}
             />
           )}
@@ -308,6 +326,7 @@ export function RoomScene({
               src="/assets/characters/3a-walk-back.png"
               alt="Couple walking toward the sofa and table"
               className="room-foreground-img"
+              decoding="async"
               draggable={false}
               animate={shouldReduceMotion ? undefined : WALK_BOB_ANIMATE}
               transition={shouldReduceMotion ? undefined : WALK_BOB_TRANSITION}
@@ -337,6 +356,7 @@ export function RoomScene({
               src="/assets/characters/4a-candle-blow.png"
               alt="Couple blowing out the birthday candles"
               className="room-foreground-img"
+              decoding="async"
               draggable={false}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -363,6 +383,7 @@ export function RoomScene({
                 src="/assets/characters/5-cut-the-cake.png"
                 alt="Couple cutting the birthday cake together"
                 className="room-foreground-img"
+                decoding="async"
                 draggable={false}
                 initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 8 }}
                 animate={
@@ -380,6 +401,7 @@ export function RoomScene({
                 src="/assets/characters/6-feed-each-other.png"
                 alt="Boy feeding girl a piece of birthday cake"
                 className="room-foreground-img"
+                decoding="async"
                 draggable={false}
                 initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.97 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -393,6 +415,7 @@ export function RoomScene({
                 src="/assets/characters/7-hug-again-excitement.png"
                 alt="Couple sharing an excited, loving birthday hug"
                 className="room-foreground-img"
+                decoding="async"
                 draggable={false}
                 initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.94 }}
                 animate={
@@ -410,6 +433,7 @@ export function RoomScene({
                 src="/assets/characters/8-read-the-letter.png"
                 alt="Couple smiling warmly while holding a letter"
                 className="room-foreground-img"
+                decoding="async"
                 draggable={false}
                 initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 8 }}
                 animate={{ opacity: 1, y: 0 }}

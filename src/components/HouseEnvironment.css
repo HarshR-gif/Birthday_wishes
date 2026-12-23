@@ -109,7 +109,7 @@
   width: 100%;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 10px 18px rgba(109, 75, 86, 0.22));
+  will-change: transform;
 }
 
 .couple-character-shadow {

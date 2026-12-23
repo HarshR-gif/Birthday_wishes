@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, useAnimate, useReducedMotion } from 'framer-motion';
+import { motion, useAnimate, useMotionValue, useReducedMotion } from 'framer-motion';
 import {
   AMBIENT_PARTICLES,
   HEART_IDLE_ANIMATE,
@@ -31,13 +31,12 @@ export function IntroHeartScene({ onComplete }) {
   const quickReleaseTimerRef = useRef(null);
 
   const [phase, setPhase] = useState('idle'); // 'idle' | 'pulling' | 'transitioning' | 'complete'
-  const [aim, setAim] = useState({
-    x: 0,
-    y: 0,
-    angle: -42,
-    ready: false,
-  });
+  const [aimReady, setAimReady] = useState(false);
   const [circleOrigin, setCircleOrigin] = useState({ x: 0, y: 0 });
+
+  const aimX = useMotionValue(0);
+  const aimY = useMotionValue(0);
+  const aimAngle = useMotionValue(-42);
 
   const getHeartCenter = useCallback(() => {
     const el = heartRef.current;
@@ -73,14 +72,12 @@ export function IntroHeartScene({ onComplete }) {
       const angleDeg =
         (Math.atan2(hc.y - posY, hc.x - posX) * 180) / Math.PI;
 
-      setAim({
-        x: posX,
-        y: posY,
-        angle: angleDeg,
-        ready: true,
-      });
+      aimX.set(posX);
+      aimY.set(posY);
+      aimAngle.set(angleDeg);
+      if (!aimReady) setAimReady(true);
     },
-    [getHeartCenter]
+    [aimAngle, aimReady, aimX, aimY, getHeartCenter]
   );
 
   // Initial resting position (bottom-left of the heart) before pointer moves
@@ -91,17 +88,13 @@ export function IntroHeartScene({ onComplete }) {
       if (!hc) return;
       const offsetX = Math.min(165, window.innerWidth * 0.28);
       const offsetY = Math.min(140, window.innerHeight * 0.22);
-      setAim((prev) =>
-        prev.ready
-          ? prev
-          : {
-              x: hc.x - offsetX,
-              y: hc.y + offsetY,
-              angle:
-                (Math.atan2(-offsetY, offsetX) * 180) / Math.PI,
-              ready: true,
-            }
-      );
+      setAimReady((prev) => {
+        if (prev) return prev;
+        aimX.set(hc.x - offsetX);
+        aimY.set(hc.y + offsetY);
+        aimAngle.set((Math.atan2(-offsetY, offsetX) * 180) / Math.PI);
+        return true;
+      });
     };
 
     const frame = requestAnimationFrame(setInitial);
@@ -113,7 +106,7 @@ export function IntroHeartScene({ onComplete }) {
         clearTimeout(quickReleaseTimerRef.current);
       }
     };
-  }, [getHeartCenter]);
+  }, [aimAngle, aimX, aimY, getHeartCenter]);
 
   const fireArrow = useCallback(() => {
     if (hasTriggeredRef.current) return;
@@ -156,7 +149,7 @@ export function IntroHeartScene({ onComplete }) {
         promptEl: promptRef.current,
         flightX: hc ? hc.x : vw / 2,
         flightY: hc ? hc.y : vh / 2,
-        angleDeg: aim.angle,
+        angleDeg: aimAngle.get(),
         dropDistance,
         expandScale,
         reducedMotion: Boolean(shouldReduceMotion),
@@ -166,7 +159,7 @@ export function IntroHeartScene({ onComplete }) {
         },
       });
     });
-  }, [aim.angle, animate, getHeartCenter, onComplete, shouldReduceMotion]);
+  }, [aimAngle, animate, getHeartCenter, onComplete, shouldReduceMotion]);
 
   const handlePressStart = (e) => {
     if (hasTriggeredRef.current || phase === 'pulling') return;
@@ -288,15 +281,15 @@ export function IntroHeartScene({ onComplete }) {
       </div>
 
       {/* Layer A: Constant Wooden Bow + Dynamic Stretching String */}
-      {aim.ready && phase !== 'complete' && (
+      {aimReady && phase !== 'complete' && (
         <motion.div
           ref={bowWrapRef}
           className="intro-weapon-box intro-bow-layer"
           aria-hidden="true"
           style={{
-            x: aim.x,
-            y: aim.y,
-            rotate: aim.angle,
+            x: aimX,
+            y: aimY,
+            rotate: aimAngle,
           }}
           animate={
             isPulling
@@ -330,15 +323,15 @@ export function IntroHeartScene({ onComplete }) {
       )}
 
       {/* Layer B: Arrow (pulls back with string, then separates & flies to heart) */}
-      {aim.ready && phase !== 'complete' && (
+      {aimReady && phase !== 'complete' && (
         <motion.div
           ref={arrowWrapRef}
           className="intro-weapon-box intro-arrow-layer"
           aria-hidden="true"
           style={{
-            x: aim.x,
-            y: aim.y,
-            rotate: aim.angle,
+            x: aimX,
+            y: aimY,
+            rotate: aimAngle,
           }}
         >
           <motion.img

@@ -103,7 +103,7 @@
   height: auto;
   display: block;
   object-fit: contain;
-  filter: drop-shadow(0 12px 24px rgba(109, 75, 86, 0.22));
+  will-change: transform, opacity;
 }
 
 /* Table-aligned character layer (scaled to match sofa & table proportions) */
@@ -198,9 +198,7 @@
   justify-content: center;
   gap: var(--space-3);
   padding: clamp(0.75rem, 3%, 1.75rem);
-  background: rgba(252, 238, 242, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(252, 238, 242, 0.86);
 }
 
 .room-letter-paper {
@@ -347,9 +345,7 @@
   min-height: 2.85rem;
   padding: 0.7rem 1.65rem;
   border-radius: var(--radius-pill);
-  background: rgba(255, 249, 245, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 249, 245, 0.96);
   border: 1.5px solid var(--color-border-rose);
   color: var(--color-deep-mauve);
   font-family: var(--font-body);

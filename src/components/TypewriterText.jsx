@@ -1,11 +1,11 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { MOTION_EASE } from '@/animations/motionTokens';
 
 /**
- * Reusable Framer Motion typewriter text component.
+ * Lightweight typewriter text component.
  * Uses Array.from() so multi-byte emoji characters never split.
- * Calls `onTypingComplete` once all characters have appeared.
+ * Renders a single text slice instead of hundreds of animated DOM nodes.
  */
 export function TypewriterText({
   text,
@@ -15,20 +15,63 @@ export function TypewriterText({
 }) {
   const shouldReduceMotion = useReducedMotion();
   const characters = useMemo(() => Array.from(text), [text]);
+  const [visibleCount, setVisibleCount] = useState(
+    shouldReduceMotion ? characters.length : 0
+  );
+  const completedRef = useRef(false);
+  const onCompleteRef = useRef(onTypingComplete);
 
   useEffect(() => {
-    if (!onTypingComplete) return undefined;
+    onCompleteRef.current = onTypingComplete;
+  }, [onTypingComplete]);
 
-    const totalMs = shouldReduceMotion
-      ? 280
-      : Math.round(characters.length * charDelay * 1000 + 140);
+  useEffect(() => {
+    completedRef.current = false;
 
-    const timer = setTimeout(() => {
-      onTypingComplete();
-    }, totalMs);
+    if (shouldReduceMotion) {
+      setVisibleCount(characters.length);
+      const timer = setTimeout(() => {
+        if (!completedRef.current) {
+          completedRef.current = true;
+          onCompleteRef.current?.();
+        }
+      }, 280);
+      return () => clearTimeout(timer);
+    }
 
-    return () => clearTimeout(timer);
-  }, [characters.length, charDelay, onTypingComplete, shouldReduceMotion, text]);
+    setVisibleCount(0);
+    const delayMs = Math.max(16, Math.round(charDelay * 1000));
+    const startTime = performance.now();
+    let rafId = null;
+    let doneTimer = null;
+
+    const tick = (now) => {
+      const elapsed = now - startTime;
+      const nextCount = Math.min(
+        characters.length,
+        Math.floor(elapsed / delayMs) + 1
+      );
+      setVisibleCount((prev) => (prev === nextCount ? prev : nextCount));
+
+      if (nextCount < characters.length) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        doneTimer = setTimeout(() => {
+          if (!completedRef.current) {
+            completedRef.current = true;
+            onCompleteRef.current?.();
+          }
+        }, 140);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (doneTimer !== null) clearTimeout(doneTimer);
+    };
+  }, [characters.length, charDelay, shouldReduceMotion, text]);
 
   if (shouldReduceMotion) {
     return (
@@ -45,42 +88,8 @@ export function TypewriterText({
   }
 
   return (
-    <motion.span
-      className={className}
-      aria-label={text}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-      variants={{
-        hidden: { opacity: 1 },
-        visible: {
-          opacity: 1,
-          transition: {
-            staggerChildren: charDelay,
-          },
-        },
-        exit: {
-          opacity: 0,
-          y: -6,
-          transition: { duration: 0.36, ease: MOTION_EASE.soft },
-        },
-      }}
-    >
-      {characters.map((char, index) => (
-        <motion.span
-          key={`${index}-${char}`}
-          aria-hidden="true"
-          variants={{
-            hidden: { opacity: 0 },
-            visible: {
-              opacity: 1,
-              transition: { duration: 0.06, ease: 'easeOut' },
-            },
-          }}
-        >
-          {char}
-        </motion.span>
-      ))}
-    </motion.span>
+    <span className={className} aria-label={text}>
+      <span aria-hidden="true">{characters.slice(0, visibleCount).join('')}</span>
+    </span>
   );
 }

@@ -32,6 +32,7 @@ export function CoupleCharacter({
         src={src}
         alt={alt}
         className="couple-character-img"
+        decoding="async"
         draggable={false}
       />
       <span className="couple-character-shadow" aria-hidden="true" />
